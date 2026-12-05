@@ -16,7 +16,8 @@
 
 | # | URL | O que foi consultado | Onde aparece no entregável |
 | --- | --- | --- | --- |
-| — | | | |
+| 1 | https://github.github.com/spec-kit/ | Como fazer SDD e rastreabilidade | Rastreabilidade no docs/spec.md |
+| 2 | https://swehb.nasa.gov/x/x4AIAw | Como fazer SDD e rastreabilidade  | Rastreabilidade no docs/spec.md |
 
 *(Ex.: `https://docs.oracle.com/...` → sintaxe de `Optional` → `plan.md` na
 seção de decisões. Esse link é ILUSTRATIVO — fora de linha numerada não
@@ -38,7 +39,8 @@ conta. Se nenhum site foi consultado, escreva: **"Nenhum site consultado."**)*
 
 | # | Link público da conversa | Onde o conteúdo foi usado |
 | --- | --- | --- |
-| — | | |
+| 1 | https://claude.ai/share/b38ea8c0-6d92-46b5-a0ca-a17abed68cf2 | Entender o projeto, montar um roteiro e parte da especificação |
+| 2 | https://claude.ai/share/43f039d8-bb80-43b8-adb7-fd8d70815b34 | Escrever especificação |
 
 *(Se nenhuma IA foi utilizada, escreva: **"Nenhuma IA utilizada."**)*
 
