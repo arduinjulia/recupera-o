@@ -39,6 +39,7 @@ conta. Se nenhum site foi consultado, escreva: **"Nenhum site consultado."**)*
 | # | Link público da conversa | Onde o conteúdo foi usado |
 | --- | --- | --- |
 | 1 | https://claude.ai/share/b38ea8c0-6d92-46b5-a0ca-a17abed68cf2 | Entender o projeto e montar um roteiro|
+| 2 | https://claude.ai/share/43f039d8-bb80-43b8-adb7-fd8d70815b34 | Escrever especificação |
 
 *(Se nenhuma IA foi utilizada, escreva: **"Nenhuma IA utilizada."**)*
 
