@@ -23,7 +23,7 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 
 - Os números são sequenciais com dois dígitos, e as RN usam letra do recurso seguindo o padrão do ENUNCIADO
 
-## 3.2 Cadeia de rastreabilidade
+### 3.2 Cadeia de rastreabilidade
 1. RF aponta para as RN e vice versa (coluna da tabela);
 2. cada RF/RN tem um CT em docs/tests.md, que é a matriz de rastreabilidade;
 3. o nome ou a descrição do teste no código cita o CT;
@@ -116,5 +116,4 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 | AMB-03 | RN-A02 exige horas_realizadas_centesimos para concluir, mas não define a resposta quando o campo falta | Retornar status 422 e code validacao_falhou | É um campo obrigatório ausente na requisição, não um conflito com o estado da atividade | CT-? |
 | AMB-04 | RN-P02 não define o code para CEP com formato inválido (diferente de 8 dígitos) | Formato inválido: 422 + validacao_falhou, sem consultar o provedor. cep_invalido só quando o provedor diz que o CEP não existe | Pela seção 15, validação de campos vem antes da consulta ao provedor, e evita chamar a ViaCEP sem necessidade | CT-? |
 | AMB-05 | A seção 19 exige projeto ativo para publicar, mas não define o code para projeto em rascunho | Retornar status 409 e code projeto_nao_ativo. Projeto encerrado continua com projeto_encerrado (AMB-01) | O status 409 porque é um conflito com o estado do projeto, não um campo inválido. Criei um code novo em vez de reaproveitar transicao_status_invalida ou projeto_sem_atividade_planejada, porque publicar não é mudança de status e o problema não é falta de atividade. Mantive projeto_encerrado para o encerrado porque ele já está definido na AMB-01 e informa um motivo mais específico | CT-? |
-
-
+| AMB-06 | A seção 18 não diz se o {id} faz parte da "mesma rota" | Que a rota é o caminho concreto: mesma chave em POST /projetos/7/atividades e /projetos/8/atividades é aceita nos dois | São operações diferentes, e o cliente não recebe 409 sem motivo | CT-? |
