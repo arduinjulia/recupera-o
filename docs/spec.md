@@ -10,14 +10,30 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 - Frontend
 
 ## 3. Convenções e rastreabilidade
-<!-- Quais prefixos de ID existem? Como numera? Como um requisito chega ao teste e ao PR?
-     Onde fica a matriz de rastreabilidade (qual arquivo)? -->
+### 3.1 Prefixos
+| ID | Artefato |
+| --- | --- |
+| RF-xx | requisito funcional |
+| RNF-xx | requisito não funcional |
+| RN-xx | regra de negócio |
+| UC-xx | caso de uso |
+| ADR-xx | decisão arquitetural |
+| CT-xx | caso de teste |
+| AMB-xx | ambiguidade |
+
+- Os números são sequenciais com dois dígitos, e as RN usam letra do recurso seguindo o padrão do ENUNCIADO
+
+## 3.2 Cadeia de rastreabilidade
+1. RF aponta para as RN e vice versa (coluna da tabela);
+2. cada RF/RN tem um CT em docs/tests.md, que é a matriz de rastreabilidade;
+3. o nome ou a descrição do teste no código cita o CT;
+4. issues e PRs citam os IDs implementados;
+5. commits citam a issue com (#n).
+
 
 ## 4. Atores
 
 ## 5. Requisitos funcionais
-<!-- Por recurso. Cada item: ID · descrição · critério de aceite · verificação (CT-xx) -->
-
 ### 5.1 Parceiros
 | ID | Descrição | Critério de aceite | Regras relacionadas | Verificação |
 | --- | --- | --- | --- | --- |
@@ -47,7 +63,6 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 | RF-19 | Atualizar atividade (PUT /atividades/{id}) | 200 com a atividade atualizada, somente em planejada | RN-A04, RN-A05 | CT-? |
 | RF-20 | Concluir ou cancelar atividade (PATCH /atividades/{id}/status) | 200 com o novo status | RN-A02, RN-A03, RN-A04, RN-A05, RN-A07 | CT-? |
 | RF-21 | Excluir atividade (DELETE /atividades/{id}) | 204 sem corpo, somente em planejada | RN-A04 | CT-? |
-
 ### 5.4 Saúde e integrações
 | ID | Descrição | Critério de aceite | Regras relacionadas | Verificação |
 | --- | --- | --- | --- | --- |
@@ -57,7 +72,6 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 
 
 ## 6. Regras de negócio
-<!-- ID · regra · resposta esperada (status + code) · requisito(s) relacionado(s) -->
 | ID | Regra | Resposta esperada | Requisitos relacionados |
 | --- | --- | --- | --- |
 | RN-P01 | Não pode haver e-mail duplicado considerando que eles são normalizados para minúsculas. Vale para POST e PUT, inclusive quando duas requisições chegam ao mesmo tempo: a unicidade é garantida pelo banco. | 409 + email_em_uso | RF-02, RF-05 |
@@ -95,8 +109,6 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 <!-- Dado / Quando / Então — ou deixe junto de cada RF, mas escolha UM lugar -->
 
 ## 10. Ambiguidades e interpretações
-<!-- ID · trecho ambíguo · interpretação escolhida · por quê · teste que a verifica -->
-
 | ID | Trecho ambíguo | Interpretação escolhida | Por quê | Verificação |
 | --- | --- | --- | --- | --- |
 | AMB-01 | RN-A01 e RN-J08 sem code para quando tenta criar atividade com projeto encerrado ou publicar projeto encerrado | Retornar status 409 e code projeto_encerrado | O status 409 porque é um conflito com o estado do projeto, não um campo inválido, como o 422. Não reaproveitei projeto_nao_editavel porque ele está definido para PUT e DELETE do próprio projeto | CT-? |
@@ -104,8 +116,5 @@ Hoje o cadastro de parceiros, o acompanhamento dos projetos e o registro de ativ
 | AMB-03 | RN-A02 exige horas_realizadas_centesimos para concluir, mas não define a resposta quando o campo falta | Retornar status 422 e code validacao_falhou | É um campo obrigatório ausente na requisição, não um conflito com o estado da atividade | CT-? |
 | AMB-04 | RN-P02 não define o code para CEP com formato inválido (diferente de 8 dígitos) | Formato inválido: 422 + validacao_falhou, sem consultar o provedor. cep_invalido só quando o provedor diz que o CEP não existe | Pela seção 15, validação de campos vem antes da consulta ao provedor, e evita chamar a ViaCEP sem necessidade | CT-? |
 | AMB-05 | A seção 19 exige projeto ativo para publicar, mas não define o code para projeto em rascunho | Retornar status 409 e code projeto_nao_ativo. Projeto encerrado continua com projeto_encerrado (AMB-01) | O status 409 porque é um conflito com o estado do projeto, não um campo inválido. Criei um code novo em vez de reaproveitar transicao_status_invalida ou projeto_sem_atividade_planejada, porque publicar não é mudança de status e o problema não é falta de atividade. Mantive projeto_encerrado para o encerrado porque ele já está definido na AMB-01 e informa um motivo mais específico | CT-? |
-
-## 11. Glossário
-<!-- Termos do domínio com significado preciso -->
 
 

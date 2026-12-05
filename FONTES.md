@@ -16,7 +16,8 @@
 
 | # | URL | O que foi consultado | Onde aparece no entregável |
 | --- | --- | --- | --- |
-| — | | | |
+| 1 | https://github.github.com/spec-kit/ | Como fazer SDD e rastreabilidade | Rastreabilidade no docs/spec.md |
+| 2 | https://swehb.nasa.gov/x/x4AIAw | Como fazer SDD e rastreabilidade  | Rastreabilidade no docs/spec.md |
 
 *(Ex.: `https://docs.oracle.com/...` → sintaxe de `Optional` → `plan.md` na
 seção de decisões. Esse link é ILUSTRATIVO — fora de linha numerada não
