@@ -17,15 +17,23 @@ function criarServicoParceiros({ repo, config }) {
       });
 
       const agora = new Date().toISOString();
-      return repo.inserir({
-        nome: corpo.nome.trim(),
-        email: corpo.email.toLowerCase(),
-        cep: corpo.cep,
-        ...endereco,
-        complemento: corpo.complemento,
-        criado_em: agora,
-        atualizado_em: agora,
-      });
+      try {
+        return repo.inserir({
+          nome: corpo.nome.trim(),
+          email: corpo.email.toLowerCase(),
+          cep: corpo.cep,
+          ...endereco,
+          complemento: corpo.complemento,
+          criado_em: agora,
+          atualizado_em: agora,
+        });
+      } catch (err) {
+        if (err.message.includes('UNIQUE constraint failed')) {
+          throw new ErroApi(409, 'email_em_uso', 'E-mail em uso',
+            'Já existe um parceiro com este e-mail.');
+        }
+        throw err;
+      }
     },
 
     buscarPorId(id) {
