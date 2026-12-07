@@ -27,7 +27,7 @@ test('banco recusa e-mail duplicado (RN-P01)', () => {
   assert.throws(() => {                                                   
     inserir.run('Org Fictícia B', 'contato@exemplo.test', '01001000',
       'Rua Y', 'Centro', 'São Paulo', 'SP', agora, agora);
-  });
+    }, /UNIQUE constraint failed/);
   db.close();
 });
 
@@ -46,6 +46,6 @@ test('banco recusa status de projeto inválido', () => {
       (parceiro_id, titulo, descricao, horas_previstas_centesimos, status, criado_em, atualizado_em)
       VALUES (?, ?, ?, ?, ?, ?, ?)`)
       .run(1, 'Projeto', 'Descrição do projeto', 100, 'qualquer', agora, agora);
-  });
+    }, /CHECK constraint failed/);
   db.close();
 });
