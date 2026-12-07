@@ -8,31 +8,40 @@ const indisponivel = () => new ErroApi(503, 'viacep_indisponivel',
 async function buscarCep(cep, { baseUrl, timeoutMs }) {
   const url = `${baseUrl}/${cep}/json/`;
 
-  let resposta;
-  try {
-    resposta = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-  } catch {
-    throw indisponivel();
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    const ultima = tentativa === 2;
+
+    let resposta;
+    try {
+      resposta = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    } catch {
+      if (ultima) throw indisponivel();
+      continue;
+    }
+
+    if (resposta.status >= 500) {
+      if (ultima) throw indisponivel();
+      continue;
+    }
+    if (resposta.status === 400) throw cepInvalido();
+    if (!resposta.ok) throw indisponivel();
+
+    let dados;
+    try {
+      dados = await resposta.json();
+    } catch {
+      throw indisponivel();
+    }
+
+    if (dados.erro === true || dados.erro === 'true') throw cepInvalido();
+
+    return {
+      logradouro: dados.logradouro,
+      bairro: dados.bairro,
+      cidade: dados.localidade,
+      uf: dados.uf,
+    };
   }
-
-  if (resposta.status === 400) throw cepInvalido();
-  if (!resposta.ok) throw indisponivel();
-
-  let dados;
-  try {
-    dados = await resposta.json();
-  } catch {
-    throw indisponivel();
-  }
-
-  if (dados.erro === true || dados.erro === 'true') throw cepInvalido();
-
-  return {
-    logradouro: dados.logradouro,
-    bairro: dados.bairro,
-    cidade: dados.localidade,
-    uf: dados.uf,
-  };
 }
 
 module.exports = { buscarCep };

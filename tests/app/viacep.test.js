@@ -19,9 +19,9 @@ test('ViaCEP com 500 seguido de sucesso faz uma nova tentativa (ciclo 02)', asyn
   const mock = await criarMockViacep([respostas.erro500, respostas.sucesso]);
   try {
     const endereco = await buscarCep('01001000', { baseUrl: mock.url, timeoutMs: 500 });
-    assert.strictEqual(endereco.cidade, 'São Paulo');   // ← lacuna
-    assert.strictEqual(mock.chamadas(), 2);              // ← lacuna
+    assert.strictEqual(endereco.cidade, 'São Paulo');  
+    assert.strictEqual(mock.chamadas(), 2);             
   } finally {
-    mock.fechar();
+     mock.fechar();
   }
 });
