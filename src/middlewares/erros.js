@@ -11,8 +11,7 @@ function tratarErros(err, req, res, next) {
       detail: 'O corpo da requisição não é um JSON válido.',
     };
   } else if (err instanceof ErroApi) {
-    dados = { status: err.status, code: err.code, title: err.title, detail: err.detail };
-  } else {
+    dados = { status: err.status, code: err.code, title: err.title, detail: err.detail, errors: err.errors };  } else {
     console.error(`[${req.correlationId}]`, err);
     dados = {                                                
       status: 500,

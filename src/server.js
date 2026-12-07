@@ -1,7 +1,11 @@
-const app = require('./app');
+const { lerConfig } = require('./config');
+const { abrirBanco } = require('./db/conexao');
+const { criarApp } = require('./app');
 
-const porta = process.env.PORT || 8080;
+const config = lerConfig();
+const db = abrirBanco(config.databasePath);
+const app = criarApp({ db, config });
 
-app.listen(porta, () => {
-  console.log(`Servidor rodando na porta ${porta}`);
+app.listen(config.porta, () => {
+  console.log(`Servidor rodando na porta ${config.porta}`);
 });
