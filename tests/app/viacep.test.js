@@ -22,6 +22,32 @@ test('ViaCEP com 500 seguido de sucesso faz uma nova tentativa (ciclo 02)', asyn
     assert.strictEqual(endereco.cidade, 'São Paulo');  
     assert.strictEqual(mock.chamadas(), 2);             
   } finally {
-     mock.fechar();
+    mock.fechar();
+  }
+});
+
+test('500 persistente lança 503 depois de 2 tentativas', async () => {
+  const mock = await criarMockViacep([respostas.erro500]);
+  try {
+    await assert.rejects(
+      buscarCep('01001000', { baseUrl: mock.url, timeoutMs: 500 }),
+      { status: 503, code: 'viacep_indisponivel' }
+    );
+    assert.strictEqual(mock.chamadas(), 2);
+  } finally {
+    mock.fechar();
+  }
+});
+
+test('HTTP 400 lança 422 cep_invalido sem nova tentativa', async () => {
+  const mock = await criarMockViacep([respostas.erro400]);
+  try {
+    await assert.rejects(
+      buscarCep('01001000', { baseUrl: mock.url, timeoutMs: 500 }),
+      { status: 422, code: 'cep_invalido' }
+    );
+    assert.strictEqual(mock.chamadas(), 1);
+  } finally {
+    mock.fechar();
   }
 });

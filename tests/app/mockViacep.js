@@ -40,6 +40,10 @@ const respostas = {
     res.writeHead(500);                                            
     res.end();                                                     
   },
+erro400: (req, res) => {
+    res.writeHead(400);
+    res.end();
+  },
   demora: (req, res) => {
     setTimeout(() => respostas.sucesso(req, res), 2000).unref();
   },
