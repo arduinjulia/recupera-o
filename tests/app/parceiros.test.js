@@ -95,3 +95,18 @@ test('ViaCEP indisponível retorna 503 e não grava o parceiro (RN-P07)', async 
     mock.fechar();
   }
 });
+
+test('e-mail duplicado retorna 409 email_em_uso (RN-P01, ciclo 01)', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    await postarParceiro(app.url, parceiroValido);
+    const resposta = await postarParceiro(app.url, { ...parceiroValido, nome: 'Org Fictícia B' });
+    assert.strictEqual(resposta.status, 409);                 // ← lacuna
+    const corpo = await resposta.json();
+    assert.strictEqual(corpo.code, 'email_em_uso');           // ← lacuna
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
