@@ -36,6 +36,12 @@ obj/
 *.out
 vendor/
 
+# ---- Banco local (SQLite) ----
+data/
+*.db
+*.db-wal
+*.db-shm
+
 # ---- NÃO ignorar: .prova/, variante/ e a pasta do ano são commitados
 #      pelo bot (GITHUB_TOKEN) nos repositórios dos alunos.
 
