@@ -1,17 +1,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const app = require('../../src/app');
+const { subirApp } = require('./helpers');
 
 test('JSON malformado retorna 400 json_invalido em Problem Details', async () => {
-  const server = app.listen(0);
-  const porta = server.address().port;
+  const app = await subirApp();
   try {
-    const resposta = await fetch(`http://localhost:${porta}/qualquer`, {
+    const resposta = await fetch(`${app.url}/qualquer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{quebrado',
     });
-
     assert.strictEqual(resposta.status, 400);
     assert.ok(resposta.headers.get('content-type').includes('application/problem+json'));
 
@@ -24,6 +22,19 @@ test('JSON malformado retorna 400 json_invalido em Problem Details', async () =>
 
     assert.strictEqual(corpo.correlation_id, resposta.headers.get('x-correlation-id'));
   } finally {
-    server.close();
+    app.fechar();
   }
-}); 
+});
+
+test('rota inexistente retorna 404 rota_nao_encontrada em Problem Details', async () => {
+  const app = await subirApp();
+  try {
+    const resposta = await fetch(`${app.url}/nao-existe`);
+    assert.strictEqual(resposta.status, 404);
+    assert.ok(resposta.headers.get('content-type').includes('application/problem+json'));
+    const corpo = await resposta.json();
+    assert.strictEqual(corpo.code, 'rota_nao_encontrada');
+  } finally {
+    app.fechar();
+  }
+});
