@@ -11,18 +11,18 @@ async function buscarCep(cep, { baseUrl, timeoutMs }) {
   for (let tentativa = 1; tentativa <= 2; tentativa++) {
     const ultima = tentativa === 2;
 
-    let resposta;
+    let resposta = null;
     try {
       resposta = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     } catch {
+    }
+
+    const falhaTransitoria = resposta === null || resposta.status >= 500;
+    if (falhaTransitoria) {
       if (ultima) throw indisponivel();
       continue;
     }
 
-    if (resposta.status >= 500) {
-      if (ultima) throw indisponivel();
-      continue;
-    }
     if (resposta.status === 400) throw cepInvalido();
     if (!resposta.ok) throw indisponivel();
 
