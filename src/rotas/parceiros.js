@@ -13,6 +13,10 @@ function rotasParceiros(servico) {
     res.status(200).json(parceiro);
   });
 
+  router.get('/', (req, res) => {
+    res.status(200).json(servico.listar(req.query));
+  });
+
   return router;
 }
 

@@ -102,11 +102,92 @@ test('e-mail duplicado retorna 409 email_em_uso (RN-P01, ciclo 01)', async () =>
   try {
     await postarParceiro(app.url, parceiroValido);
     const resposta = await postarParceiro(app.url, { ...parceiroValido, nome: 'Org Fictícia B' });
-    assert.strictEqual(resposta.status, 409);                 // ← lacuna
+    assert.strictEqual(resposta.status, 409);                 
     const corpo = await resposta.json();
-    assert.strictEqual(corpo.code, 'email_em_uso');           // ← lacuna
+    assert.strictEqual(corpo.code, 'email_em_uso');          
   } finally {
     app.fechar();
     mock.fechar();
+  }
+});
+
+async function criarVarios(url, quantidade) {
+  for (let i = 1; i <= quantidade; i++) {
+    await postarParceiro(url, { ...parceiroValido, nome: `Org Fictícia ${i}`, email: `org${i}@exemplo.test` });
+  }
+}
+
+async function listar(url, parametros = '') {
+  const resposta = await fetch(`${url}/parceiros${parametros}`);
+  return { status: resposta.status, corpo: await resposta.json() };
+}
+
+test('lista vazia retorna dados [] e total 0', async () => {
+  const app = await subirApp();
+  try {
+    const { status, corpo } = await listar(app.url);
+    assert.strictEqual(status, 200);
+    assert.deepStrictEqual(corpo.dados, []);
+    assert.strictEqual(corpo.paginacao.total, 0);
+    assert.strictEqual(corpo.paginacao.total_paginas, 0);
+  } finally {
+    app.fechar();
+  }
+});
+
+test('lista com tamanho=2 pagina os resultados', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    await criarVarios(app.url, 3);
+    const pagina1 = await listar(app.url, '?tamanho=2');
+    assert.strictEqual(pagina1.corpo.dados.length, 2);
+    assert.strictEqual(pagina1.corpo.paginacao.total, 3);
+    assert.strictEqual(pagina1.corpo.paginacao.total_paginas, 2);
+
+    const pagina2 = await listar(app.url, '?tamanho=2&pagina=2');
+    assert.strictEqual(pagina2.corpo.dados.length, 1);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('página além do fim retorna 200 com dados vazios', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    await criarVarios(app.url, 3);
+    const { status, corpo } = await listar(app.url, '?pagina=5');
+    assert.strictEqual(status, 200);
+    assert.deepStrictEqual(corpo.dados, []);
+    assert.strictEqual(corpo.paginacao.total, 3);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('filtro por nome ignora maiúsculas', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    await criarVarios(app.url, 3);
+    const { corpo } = await listar(app.url, '?nome=ORG');
+    assert.strictEqual(corpo.paginacao.total, 3);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('filtro ativo inválido retorna 400 parametro_invalido', async () => {
+  const app = await subirApp();
+  try {
+    const { status, corpo } = await listar(app.url, '?ativo=talvez');
+    assert.strictEqual(status, 400);
+    assert.strictEqual(corpo.code, 'parametro_invalido');
+  } finally {
+    app.fechar();
   }
 });

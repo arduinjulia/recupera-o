@@ -1,6 +1,7 @@
 const { ErroApi } = require('../util/erros');
 const { validarParceiro } = require('../util/validacao');
 const { buscarCep } = require('../clientes/viacep');
+const { lerParametros, montarResposta } = require('../util/paginacao');
 
 function criarServicoParceiros({ repo, config }) {
   return {
@@ -43,6 +44,24 @@ function criarServicoParceiros({ repo, config }) {
           `O parceiro ${id} não existe.`);
       }
       return parceiro;
+    },
+
+    listar(query) {
+        const { pagina, tamanho, offset } = lerParametros(query);
+
+        let ativo;
+        if (query.ativo !== undefined) {
+            if (query.ativo !== 'true' && query.ativo !== 'false') {
+            throw new ErroApi(400, 'parametro_invalido', 'Parâmetro inválido',
+                'O parâmetro ativo aceita somente true ou false.');
+            }
+            ativo = query.ativo === 'true';
+        }
+
+        const filtros = { nome: query.nome, ativo };
+        const dados = repo.listar(filtros, { tamanho, offset });
+        const total = repo.contar(filtros);
+        return montarResposta(dados, total, pagina, tamanho);
     },
   };
 }

@@ -13,7 +13,36 @@ function criarRepositorioParceiros(db) {
       const linha = db.prepare('SELECT * FROM parceiros WHERE id = ?').get(id);
       return linha ? { ...linha, ativo: linha.ativo === 1 } : null;
     },
+
+    montarFiltro({ nome, ativo }) {
+        const condicoes = [];
+        const valores = [];
+        if (nome !== undefined) {
+            condicoes.push('nome LIKE ?');
+            valores.push(`%${nome}%`);
+        }
+        if (ativo !== undefined) {
+            condicoes.push('ativo = ?');
+            valores.push(ativo ? 1 : 0);
+        }
+        const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
+        return { where, valores };
+        },
+
+        listar(filtros, { tamanho, offset }) {
+        const { where, valores } = this.montarFiltro(filtros);
+        const linhas = db.prepare(
+            `SELECT * FROM parceiros ${where} ORDER BY id LIMIT ? OFFSET ?`
+        ).all(...valores, tamanho, offset);
+        return linhas.map((l) => ({ ...l, ativo: l.ativo === 1 }));
+        },
+
+        contar(filtros) {
+        const { where, valores } = this.montarFiltro(filtros);
+        return db.prepare(`SELECT COUNT(*) AS n FROM parceiros ${where}`).get(...valores).n;
+    },
   };
 }
+
 
 module.exports = { criarRepositorioParceiros };
