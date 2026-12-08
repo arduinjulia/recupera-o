@@ -48,6 +48,18 @@ function criarRepositorioParceiros(db) {
         excluir(id) {
         db.prepare('DELETE FROM parceiros WHERE id = ?').run(id);
     },
+
+        contarProjetosAtivos(id) {
+      return db.prepare(
+        "SELECT COUNT(*) AS n FROM projetos WHERE parceiro_id = ? AND status = 'ativo'"
+      ).get(id).n;
+    },
+
+    atualizarAtivo(id, ativo, agora) {
+      db.prepare('UPDATE parceiros SET ativo = ?, atualizado_em = ? WHERE id = ?')
+        .run(ativo ? 1 : 0, agora, id);
+      return this.buscarPorId(id);
+    },
   };
 }
 

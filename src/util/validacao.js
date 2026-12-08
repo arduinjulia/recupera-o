@@ -21,4 +21,12 @@ function validarParceiro(corpo) {
   return erros;
 }
 
-module.exports = { validarParceiro };
+function validarPatchAtivo(corpo) {
+  const chaves = Object.keys(corpo ?? {});
+  if (chaves.length !== 1 || chaves[0] !== 'ativo' || typeof corpo.ativo !== 'boolean') {
+    return [{ field: 'ativo', message: 'o corpo deve conter somente o campo ativo (true ou false)' }];
+  }
+  return [];
+}
+
+module.exports = { validarParceiro, validarPatchAtivo  };
