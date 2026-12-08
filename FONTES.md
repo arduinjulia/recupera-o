@@ -18,6 +18,9 @@
 | --- | --- | --- | --- |
 | 1 | https://github.github.com/spec-kit/ | Como fazer SDD e rastreabilidade | Rastreabilidade no docs/spec.md |
 | 2 | https://swehb.nasa.gov/x/x4AIAw | Como fazer SDD e rastreabilidade  | Rastreabilidade no docs/spec.md |
+| 3 | https://martinfowler.com/articles/mocksArentStubs.html | Tipos de dublês de teste (mock, stub, fake) | docs/pesquisa.md (P07), tests/app/mockViacep.js |
+| 4 | https://martinfowler.com/articles/practical-test-pyramid.html | Testes de unidade e de integração | docs/pesquisa.md (P07), docs/adr/ADR-02-testes.md |
+| 5 | https://nodejs.org/api/test.html | Runner de testes nativo do Node | docs/pesquisa.md (P07), tests/app/ |
 
 *(Ex.: `https://docs.oracle.com/...` → sintaxe de `Optional` → `plan.md` na
 seção de decisões. Esse link é ILUSTRATIVO — fora de linha numerada não
