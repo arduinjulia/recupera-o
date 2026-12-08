@@ -1,7 +1,7 @@
 const { ErroApi } = require('../util/erros');
-const { validarParceiro } = require('../util/validacao');
-const { buscarCep } = require('../clientes/viacep');
+const { validarParceiro, validarPatchAtivo } = require('../util/validacao');
 const { lerParametros, montarResposta } = require('../util/paginacao');
+const { buscarCep } = require('../clientes/viacep');
 
 function criarServicoParceiros({ repo, config }) {
   return {
@@ -47,30 +47,47 @@ function criarServicoParceiros({ repo, config }) {
     },
 
     listar(query) {
-        const { pagina, tamanho, offset } = lerParametros(query);
+      const { pagina, tamanho, offset } = lerParametros(query);
 
-        let ativo;
-        if (query.ativo !== undefined) {
-            if (query.ativo !== 'true' && query.ativo !== 'false') {
-            throw new ErroApi(400, 'parametro_invalido', 'Parâmetro inválido',
-                'O parâmetro ativo aceita somente true ou false.');
-            }
-            ativo = query.ativo === 'true';
+      let ativo;
+      if (query.ativo !== undefined) {
+        if (query.ativo !== 'true' && query.ativo !== 'false') {
+          throw new ErroApi(400, 'parametro_invalido', 'Parâmetro inválido',
+            'O parâmetro ativo aceita somente true ou false.');
         }
+        ativo = query.ativo === 'true';
+      }
 
-        const filtros = { nome: query.nome, ativo };
-        const dados = repo.listar(filtros, { tamanho, offset });
-        const total = repo.contar(filtros);
-        return montarResposta(dados, total, pagina, tamanho);
+      const filtros = { nome: query.nome, ativo };
+      const dados = repo.listar(filtros, { tamanho, offset });
+      const total = repo.contar(filtros);
+      return montarResposta(dados, total, pagina, tamanho);
     },
 
     excluir(id) {
-        this.buscarPorId(id);
-        if (repo.contarProjetos(id) > 0) {
-            throw new ErroApi(409, 'parceiro_com_projetos', 'Parceiro com projetos',
-            `O parceiro ${id} tem projetos vinculados e não pode ser excluído.`);
-        }
-        repo.excluir(id);
+      this.buscarPorId(id);
+      if (repo.contarProjetos(id) > 0) {
+        throw new ErroApi(409, 'parceiro_com_projetos', 'Parceiro com projetos',
+          `O parceiro ${id} tem projetos vinculados e não pode ser excluído.`);
+      }
+      repo.excluir(id);
+    },
+
+    alterarAtivo(id, corpo) {
+      const erros = validarPatchAtivo(corpo);
+      if (erros.length > 0) {
+        throw new ErroApi(422, 'validacao_falhou', 'Validação falhou',
+          'O corpo deve conter somente o campo ativo.', erros);
+      }
+
+      this.buscarPorId(id);
+
+      if (corpo.ativo === false && repo.contarProjetosAtivos(id) > 0) {
+        throw new ErroApi(409, 'parceiro_com_projetos_ativos', 'Parceiro com projetos ativos',
+          `O parceiro ${id} tem projetos ativos e não pode ser desativado.`);
+      }
+
+      return repo.atualizarAtivo(id, corpo.ativo, new Date().toISOString());
     },
   };
 }

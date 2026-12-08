@@ -22,6 +22,10 @@ function rotasParceiros(servico) {
     res.status(204).end();
   });
 
+  router.patch('/:id', (req, res) => {
+    res.status(200).json(servico.alterarAtivo(Number(req.params.id), req.body));
+  });
+
   return router;
 }
 

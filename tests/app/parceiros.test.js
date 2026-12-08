@@ -235,3 +235,89 @@ test('parceiro com projeto não pode ser excluído (RN-P04)', async () => {
     mock.fechar();
   }
 });
+
+function inserirProjeto(db, parceiroId, status) {
+  const agora = new Date().toISOString();
+  db.prepare(`INSERT INTO projetos
+    (parceiro_id, titulo, descricao, horas_previstas_centesimos, status, criado_em, atualizado_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .run(parceiroId, 'Projeto Fictício', 'Descrição fictícia', 100, status, agora, agora);
+}
+
+function patchAtivo(url, id, corpo) {
+  return fetch(`${url}/parceiros/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+}
+
+test('PATCH desativa parceiro sem projetos', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    const resposta = await patchAtivo(app.url, criado.id, { ativo: false });
+    assert.strictEqual(resposta.status, 200);
+    assert.strictEqual((await resposta.json()).ativo, false);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('PATCH com campo extra retorna 422 validacao_falhou', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    const resposta = await patchAtivo(app.url, criado.id, { ativo: false, nome: 'Outro nome' });
+    assert.strictEqual(resposta.status, 422);
+    assert.strictEqual((await resposta.json()).code, 'validacao_falhou');
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('PATCH com ativo em texto retorna 422', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    const resposta = await patchAtivo(app.url, criado.id, { ativo: 'false' });
+    assert.strictEqual(resposta.status, 422);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('PATCH não desativa parceiro com projeto ativo (RN-P05)', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    inserirProjeto(app.db, criado.id, 'ativo');
+    const resposta = await patchAtivo(app.url, criado.id, { ativo: false });
+    assert.strictEqual(resposta.status, 409);
+    assert.strictEqual((await resposta.json()).code, 'parceiro_com_projetos_ativos');
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('PATCH desativa parceiro com projeto em rascunho (RN-P06)', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    inserirProjeto(app.db, criado.id, 'rascunho');
+    const resposta = await patchAtivo(app.url, criado.id, { ativo: false });
+    assert.strictEqual(resposta.status, 200);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
