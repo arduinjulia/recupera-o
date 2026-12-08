@@ -50,3 +50,44 @@ hora, como no contrato). Se alguém passar `float`, o problema de representaçã
 voltaria.
 
 **Commits:** `chore: codigo original do D01 (#11)` código original · `test(red): testes do D01 reproduzem tipo e arredondamento errados (#11)` test(red) · `fix(green): D01 usa Decimal com half-up e retorna texto (#11)` fix(green)
+
+
+## D02 — Paginação que perde registros
+
+**Sintoma:** o primeiro registro de cada página desaparecia, inclusive na primeira página.
+
+**Hipótese:** suspeitei de um erro no cálculo de onde cada página começa.
+
+**Evidência:** testes de reprodução com uma lista de 25 itens (1 a 25), tamanho 10.
+
+```text
+AssertionError: Lists differ: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11] != [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+AssertionError: Lists differ: [22, 23, 24, 25] != [21, 22, 23, 24, 25]
+KeyError: 'total_paginas'
+AssertionError: ValueError not raised
+Ran 19 tests — FAILED (failures=6, errors=2)
+```
+
+A primeira página trouxe o item 11, que é da segunda: todas as páginas estavam
+deslocadas uma posição, e o item 21 sumia por completo.
+
+**Causa raiz:**
+1. o cálculo `inicio = (pagina - 1) * tamanho + 1` tinha um `+ 1` a mais. As listas
+   em Python começam no índice 0, então a página 1 deve começar no índice 0;
+2. a resposta não tinha `total_paginas`;
+3. não havia validação de `pagina` e `tamanho`.
+
+**Correção:** retirado o `+ 1` do início (a correção do bug em si), acrescentado
+`total_paginas = math.ceil(total / tamanho)` e a validação: `pagina` inteiro ≥ 1 e
+`tamanho` inteiro entre 1 e 50, com `ValueError` quando inválido.
+
+**Validar parâmetros × página vazia válida:** `pagina=0` ou `tamanho=51` são pedidos
+sem sentido, por isso geram erro (`ValueError`; na API, 400 `parametro_invalido`).
+Já uma página além do fim é um pedido válido que só não tem itens: devolve `dados: []`
+com os metadados corretos (na API, 200).
+
+**Testes:** reprodução (primeira, segunda e última página), página além do fim,
+`total_paginas` com lista vazia e parâmetros inválidos (`pagina=0`, `tamanho=0` e
+`tamanho=51`). Os testes do D01 seguem verdes (regressão).
+
+**Commits:** chore: codigo original do D02 (#11) código original · test(red): testes do D02 reproduzem item perdido e falta de validacao (#11) test(red) · fix(green): D02 corrige indice inicial e valida parametros (#11) fix(green)
