@@ -63,6 +63,15 @@ function criarServicoParceiros({ repo, config }) {
         const total = repo.contar(filtros);
         return montarResposta(dados, total, pagina, tamanho);
     },
+
+    excluir(id) {
+        this.buscarPorId(id);
+        if (repo.contarProjetos(id) > 0) {
+            throw new ErroApi(409, 'parceiro_com_projetos', 'Parceiro com projetos',
+            `O parceiro ${id} tem projetos vinculados e não pode ser excluído.`);
+        }
+        repo.excluir(id);
+    },
   };
 }
 

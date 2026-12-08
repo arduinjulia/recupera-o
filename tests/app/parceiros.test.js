@@ -190,4 +190,48 @@ test('filtro ativo inválido retorna 400 parametro_invalido', async () => {
   } finally {
     app.fechar();
   }
+});test('DELETE /parceiros/{id} retorna 204 e o parceiro deixa de existir', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    const resposta = await fetch(`${app.url}/parceiros/${criado.id}`, { method: 'DELETE' });
+    assert.strictEqual(resposta.status, 204);
+    const depois = await fetch(`${app.url}/parceiros/${criado.id}`);
+    assert.strictEqual(depois.status, 404);
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
+});
+
+test('DELETE de parceiro inexistente retorna 404', async () => {
+  const app = await subirApp();
+  try {
+    const resposta = await fetch(`${app.url}/parceiros/999`, { method: 'DELETE' });
+    assert.strictEqual(resposta.status, 404);
+  } finally {
+    app.fechar();
+  }
+});
+
+test('parceiro com projeto não pode ser excluído (RN-P04)', async () => {
+  const mock = await criarMockViacep([respostas.sucesso]);
+  const app = await subirApp({ viacepBaseUrl: mock.url });
+  try {
+    const criado = await (await postarParceiro(app.url, parceiroValido)).json();
+    const agora = new Date().toISOString();
+    app.db.prepare(`INSERT INTO projetos
+      (parceiro_id, titulo, descricao, horas_previstas_centesimos, status, criado_em, atualizado_em)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .run(criado.id, 'Projeto Fictício', 'Descrição fictícia', 100, 'rascunho', agora, agora);
+
+    const resposta = await fetch(`${app.url}/parceiros/${criado.id}`, { method: 'DELETE' });
+    assert.strictEqual(resposta.status, 409);
+    const corpo = await resposta.json();
+    assert.strictEqual(corpo.code, 'parceiro_com_projetos');
+  } finally {
+    app.fechar();
+    mock.fechar();
+  }
 });
