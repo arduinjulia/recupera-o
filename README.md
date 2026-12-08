@@ -43,23 +43,40 @@ O container tem um healthcheck que consulta o `/saude` a cada 30 segundos. O `do
 
 | Variável | Para que serve | Padrão |
 | --- | --- | --- |
-| `PORT` | É a porta emq ue a API fica esperando requisições | `8080` |
+| `PORT` | É a porta em que a API fica esperando requisições | `8080` |
 | `DATABASE_PATH` | É o caminho do arquivo do banco SQLite | `./data/app.db` (local) · `/data/app.db` (container) |
-| `LIMITE_PAGINACAO` | é o tamanho da página quando o cliente não informa o tamanho nas listagens. | `10` |
+| `LIMITE_PAGINACAO` | É o tamanho da página quando o cliente não informa o tamanho nas listagens | `10` |
+| `VIACEP_BASE_URL` | É o endereço da ViaCEP; nos testes, aponta para o servidor falso | `https://viacep.com.br/ws` |
+| `HTTP_TIMEOUT_MS` | É o tempo máximo, em milissegundos, de espera pela ViaCEP | `3000` |
 
 ## Testes
 
-`npm test`
+```bash
+npm test
+```
 
+Os testes não acessam a internet: a ViaCEP é simulada por um servidor local (`tests/app/mockViacep.js`), e cada teste usa um banco em memória.
+
+Para rodar os testes do debugging (Python 3, só biblioteca padrão):
+
+```bash
+cd debug
+python -m unittest -v
+```
 ## Estrutura do projeto
 
 ```text
 ├── src/
 │   ├── app.js            
-│   ├── server.js        
-│   ├── db/               
-│   ├── middlewares/      
-│   └── util/            
+│   ├── server.js
+│   ├── config.js
+│   ├── db/
+│   ├── middlewares/
+│   ├── rotas/
+│   ├── servicos/
+│   ├── repositorios/
+│   ├── clientes/
+│   └── util/        
 ├── tests/app/           
 ├── debug/              
 ├── docs/                 
@@ -71,7 +88,18 @@ O container tem um healthcheck que consulta o `/saude` a cada 30 segundos. O `do
 ## Documentação
 
 - docs/spec.md: requisitos, regras de negócio e ambiguidades
-- docs/constitution.md: regras invariantes do projeto
 - docs/plan.md: stack, arquitetura e modelo de dados
 - docs/pesquisa.md: missões de pesquisa e decisões
 - docs/adr/: decisões arquiteturais
+- docs/tests.md: estratégia e matriz de testes
+
+## Limitações conhecidas
+
+Esta entrega priorizou a base da API, o cadastro de parceiros e a integração com a ViaCEP.
+
+- **Parceiros:** o PUT (atualização com nova consulta de CEP) não foi implementado.
+- **Projetos e atividades:** os CRUDs, as transições de status e o relatório não foram implementados. Eles estão especificados no `docs/spec.md` e no modelo de dados.
+- **Idempotência e webhook:** ficaram só na decisão (ADR-03 e ADR-04) e no modelo de dados.
+- **Debugging:** D01, D02 e D04 foram feitos, com testes e diagnóstico em `debug/diagnostico.md`. O D03 ficou de fora.
+- **Autenticação:** a API não tem login. Qualquer cliente com acesso à rede pode chamar todos os endpoints. É um risco desta primeira versão.
+- **Documentação:** OpenAPI, requisitos não funcionais e casos de uso não foram concluídos.
