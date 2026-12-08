@@ -91,3 +91,42 @@ com os metadados corretos (na API, 200).
 `tamanho=51`). Os testes do D01 seguem verdes (regressão).
 
 **Commits:** chore: codigo original do D02 (#11) código original · test(red): testes do D02 reproduzem item perdido e falta de validacao (#11) test(red) · fix(green): D02 corrige indice inicial e valida parametros (#11) fix(green)
+
+
+## D04 — Check-then-act sob concorrência
+
+**Sintoma:** duas requisições simultâneas conseguiam reservar a mesma sala no mesmo horário.
+
+**Hipótese:** suspeitei que as duas threads passavam pela verificação de conflito antes de qualquer uma gravar a reserva.
+
+**Evidência:** teste com duas threads sincronizadas por uma barreira
+(`threading.Barrier(2)`), as duas tentando reservar o "Lab 1" das 10 às 11.
+
+```text
+AssertionError: Lists differ: ['ok', 'ok'] != ['conflito', 'ok']
+Ran 23 tests — FAILED (failures=1)
+```
+
+Os testes de conflito sequencial, horários adjacentes e salas diferentes já
+passavam: a regra de intervalos estava certa, e o defeito era só na concorrência.
+
+**Causa raiz:** a operação verifica os conflitos e só depois grava, em duas etapas
+separadas (check-then-act). Entre a verificação e a gravação, a outra thread passa
+pela mesma verificação e também não encontra conflito, então as duas gravam.
+
+**Correção:** um `threading.Lock` protegendo a operação inteira (verificar e gravar)
+com `with self._lock:`. Assim, uma thread espera a outra terminar. O `with` libera
+o lock mesmo quando a reserva é recusada com `ValueError`.
+
+**Por que isso não substitui a constraint no banco da API:** o lock existe só na
+memória de um processo. Com duas instâncias da API, cada uma teria o próprio lock e
+elas não se enxergariam. A garantia que vale para todas as instâncias é a do banco
+(constraint `UNIQUE`), como no e-mail único dos parceiros (ADR-01) e na idempotência
+(ADR-03).
+
+**Testes:** concorrência determinística com barreira, conflito sequencial, horários
+adjacentes (`fim == inicio` é permitido) e salas diferentes no mesmo horário.
+
+**Commits:** chore: codigo original do D04 (#11) código original · test(red) · fix(green): D04 protege reserva inteira com lock (#11) fix(green)
+
+Por engano o teste foi commitado junto com a correção ao invés de em um commit separado antes 
