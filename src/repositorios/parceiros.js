@@ -41,6 +41,13 @@ function criarRepositorioParceiros(db) {
         const { where, valores } = this.montarFiltro(filtros);
         return db.prepare(`SELECT COUNT(*) AS n FROM parceiros ${where}`).get(...valores).n;
     },
+
+    contarProjetos(id) {
+            return db.prepare('SELECT COUNT(*) AS n FROM projetos WHERE parceiro_id = ?').get(id).n;
+        },
+        excluir(id) {
+        db.prepare('DELETE FROM parceiros WHERE id = ?').run(id);
+    },
   };
 }
 

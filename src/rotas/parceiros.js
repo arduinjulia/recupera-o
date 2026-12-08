@@ -17,6 +17,11 @@ function rotasParceiros(servico) {
     res.status(200).json(servico.listar(req.query));
   });
 
+  router.delete('/:id', (req, res) => {
+    servico.excluir(Number(req.params.id));
+    res.status(204).end();
+  });
+
   return router;
 }
 
