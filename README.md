@@ -91,6 +91,7 @@ python -m unittest -v
 - docs/plan.md: stack, arquitetura e modelo de dados
 - docs/pesquisa.md: missões de pesquisa e decisões
 - docs/adr/: decisões arquiteturais
+- docs/tests.md: estratégia e matriz de testes
 
 ## Limitações conhecidas
 
@@ -99,6 +100,6 @@ Esta entrega priorizou a base da API, o cadastro de parceiros e a integração c
 - **Parceiros:** o PUT (atualização com nova consulta de CEP) não foi implementado.
 - **Projetos e atividades:** os CRUDs, as transições de status e o relatório não foram implementados. Eles estão especificados no `docs/spec.md` e no modelo de dados.
 - **Idempotência e webhook:** ficaram só na decisão (ADR-03 e ADR-04) e no modelo de dados.
-- **Debugging:** só o D01 foi feito. D02, D03 e D04 ficaram de fora.
+- **Debugging:** D01, D02 e D04 foram feitos, com testes e diagnóstico em `debug/diagnostico.md`. O D03 ficou de fora.
 - **Autenticação:** a API não tem login. Qualquer cliente com acesso à rede pode chamar todos os endpoints. É um risco desta primeira versão.
 - **Documentação:** OpenAPI, requisitos não funcionais e casos de uso não foram concluídos.
